@@ -1,0 +1,11 @@
+replicaCount: 4
+
+image:
+  repository: nginx
+  tag: alpine
+
+message: "Helm Upgrade was successful! There are now 4 replicas!"
+
+service:
+  type: NodePort
+  nodePort: 30081

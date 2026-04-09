@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-deploy
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+    spec:
+      containers:
+      - name: nginx
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        ports:
+        - containerPort: 80
+        env:
+        - name: APP_MSG
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Release.Name }}-config
+              key: message
+        command: ["/bin/sh", "-c"]
+        args:
+          - echo "<h1>{{ .Values.message }}</h1>" > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'
